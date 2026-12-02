@@ -12,6 +12,7 @@ on:
       - "standards/ORG_STANDARDS.md"
       - "standards/ruff.base.toml"
       - "standards/pyright.base.json"
+      - "standards/ai-tasks/**"
       - ".github/workflows/sync-standards.yml"
   workflow_dispatch:
 
@@ -30,13 +31,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { repo: myastroboard, python: true }
-          - { repo: myastroshine, python: true }
-          - { repo: myastroshot, python: true }
-          - { repo: myastrocast, python: true }
-          - { repo: lovelace-myastroboard-card, python: false }
-          - { repo: home-assistant-apps, python: false }
-          - { repo: website, python: false }
+          - { repo: myastroboard, python: true, ai_tasks: "deps" }
+          - { repo: myastroshine, python: true, ai_tasks: "deps" }
+          - { repo: myastroshot, python: true, ai_tasks: "deps" }
+          - { repo: myastrocast, python: true, ai_tasks: "deps" }
+          - { repo: lovelace-myastroboard-card, python: false, ai_tasks: "" }
+          - { repo: home-assistant-apps, python: false, ai_tasks: "" }
+          - { repo: website, python: false, ai_tasks: "" }
 
     steps:
       - name: Checkout standards
@@ -55,6 +56,7 @@ jobs:
         id: copy
         env:
           PYTHON_REPO: ${{ matrix.python }}
+          AI_TASKS: ${{ matrix.ai_tasks }}
         run: |
           paths=".github/instructions/org-standards.instructions.md"
           install -D -m 644 source/standards/ORG_STANDARDS.md "target/$paths"
@@ -62,6 +64,15 @@ jobs:
             install -D -m 644 source/standards/ruff.base.toml target/.github/org/ruff.base.toml
             install -D -m 644 source/standards/pyright.base.json target/.github/org/pyright.base.json
             paths="$paths,.github/org/ruff.base.toml,.github/org/pyright.base.json"
+          fi
+          # Declared scheduled tasks: the folder mirrors the tasks listed for this repository, so a
+          # task removed from the matrix is removed from the repository too.
+          if [ -n "$AI_TASKS" ] || [ -d target/.github/ai-tasks ]; then
+            rm -rf target/.github/ai-tasks
+            for task in $AI_TASKS; do
+              install -D -m 644 "source/standards/ai-tasks/$task.md" "target/.github/ai-tasks/$task.md"
+            done
+            paths="$paths,.github/ai-tasks"
           fi
           # Only the files copied for this repository: git add fails on a missing path.
           echo "paths=$paths" >> "$GITHUB_OUTPUT"

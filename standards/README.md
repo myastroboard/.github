@@ -7,6 +7,7 @@ The single source of the rules and shared configuration of every MyAstroBoard re
 | [ORG_STANDARDS.md](ORG_STANDARDS.md) | `.github/instructions/org-standards.instructions.md` | all |
 | [ruff.base.toml](ruff.base.toml) | `.github/org/ruff.base.toml` | Python repositories |
 | [pyright.base.json](pyright.base.json) | `.github/org/pyright.base.json` | Python repositories |
+| [ai-tasks/](ai-tasks/) `<name>.md` | `.github/ai-tasks/<name>.md` | those listed in `ai_tasks` in the workflow matrix |
 
 ## How a change reaches the repositories
 
@@ -28,6 +29,14 @@ The single source of the rules and shared configuration of every MyAstroBoard re
   `"extends": ".github/org/pyright.base.json"`, then sets its own paths (`include`, `exclude`,
   `extraPaths`) and `pythonVersion`. The baseline holds no paths, because pyright resolves a base
   file's paths relative to that file, not to the repository root.
+
+## Declaring a scheduled task
+
+An AI scheduled task may commit and push only when it is declared (ORG_STANDARDS.md, section 1).
+Write the declaration in `ai-tasks/<name>.md`, add `<name>` to the space-separated `ai_tasks` of
+each repository it runs on in the workflow matrix, and merge. Merging here, then the sync pull
+request in a repository, is the maintainer's approval for that repository. Removing a name from
+`ai_tasks` removes the file from that repository on the next sync.
 
 ## Adding a repository
 
