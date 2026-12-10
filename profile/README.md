@@ -60,6 +60,16 @@ Run MyAstroBoard as a Home Assistant app (formerly add-on): no Docker to set up,
 - 🔄 **Follows every release** - updates offered right in Home Assistant
 - 🖥️ **amd64 & aarch64** - Raspberry Pi 4/5, Home Assistant Green/Yellow, any x86 PC
 
+#### 🖥️ [MyAstroDisplay](https://github.com/myastroboard/myastrodisplay) - *In development*
+A small desk screen that answers "is tonight worth it?" at a glance: a 240x240 ESP32-S3 display paired with your MyAstroBoard, nothing to configure on the device.
+
+- 🎯 **Now** - observing score in a ring, GO / MAYBE / NO-GO colour, the Sun's phase, a live sky of stars and clouds
+- 🕘 **Tonight** - hour-by-hour scores, best window, upcoming events with a countdown
+- 🔭 **Plan My Night** - takes the screen while your plan runs, target by target
+- 🌠 **Event animations** - ISS passes, transits, eclipses, aurora, meteors, comets...
+- 🔌 **No tools to install** - flash and set up from a web page, or through the screen's own Wi-Fi portal
+- 🌍 **Localized** - every text comes translated from your MyAstroBoard
+
 ---
 
 ### 🚀 Get started
@@ -68,6 +78,7 @@ Run MyAstroBoard as a Home Assistant app (formerly add-on): no Docker to set up,
 - **MyAstroShine**: [code](https://github.com/myastroboard/myastroshine), [features](https://github.com/myastroboard/myastroshine/blob/main/docs/FEATURES.md), [deployment](https://github.com/myastroboard/myastroshine/blob/main/docs/DEPLOYMENT.md)
 - **MyAstroBoard Card**: [code](https://github.com/myastroboard/lovelace-myastroboard-card), [preview & config](https://github.com/myastroboard/lovelace-myastroboard-card/blob/main/README.md#preview)
 - **MyAstroBoard for Home Assistant**: [app repository](https://github.com/myastroboard/home-assistant-apps), [documentation](https://github.com/myastroboard/home-assistant-apps/blob/main/myastroboard/DOCUMENTATION.md)
+- **MyAstroDisplay**: [code](https://github.com/myastroboard/myastrodisplay), [hardware](https://github.com/myastroboard/myastrodisplay/blob/main/docs/hardware.md)
 
 ---
 
@@ -77,4 +88,4 @@ The projects are young and contributions are welcome: code, translations, tests,
 
 ---
 
-<sub>🐍 Python · 🟨 JavaScript · 🐳 Docker · 📜 AGPL-3.0 License · Built under a Bortle 4 sky 🌌</sub>
+<sub>🐍 Python · 🟨 JavaScript · ⚙️ C++ · 🐳 Docker · 📜 AGPL-3.0 License · Built under a Bortle 4 sky 🌌</sub>

@@ -38,6 +38,7 @@ jobs:
           - { repo: lovelace-myastroboard-card, python: false, ai_tasks: "" }
           - { repo: home-assistant-apps, python: false, ai_tasks: "" }
           - { repo: website, python: false, ai_tasks: "" }
+          - { repo: myastrodisplay, python: false, ai_tasks: "" }
 
     steps:
       - name: Checkout standards
