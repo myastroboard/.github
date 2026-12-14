@@ -50,7 +50,7 @@ A Home Assistant Lovelace card for MyAstroBoard: sky conditions, tonight's plan 
 - 🌍 **Localized** - English, French, Spanish, German, Italian, Portuguese
 - ⚡ **Zero YAML** - visual editor with device auto-discovery via MQTT
 
-#### 🏠 [MyAstroBoard for Home Assistant](https://github.com/myastroboard/home-assistant-apps) - *Experimental*
+#### 🏠 [MyAstroBoard for Home Assistant](https://github.com/myastroboard/home-assistant-apps)
 ![HA Badge](https://img.shields.io/badge/Home%20Assistant-Apps-blue)
 
 Run MyAstroBoard as a Home Assistant app (formerly add-on): no Docker to set up, one click from the app store.
@@ -60,7 +60,7 @@ Run MyAstroBoard as a Home Assistant app (formerly add-on): no Docker to set up,
 - 🔄 **Follows every release** - updates offered right in Home Assistant
 - 🖥️ **amd64 & aarch64** - Raspberry Pi 4/5, Home Assistant Green/Yellow, any x86 PC
 
-#### 🖥️ [MyAstroDisplay](https://github.com/myastroboard/myastrodisplay) - *In development*
+#### 🖥️ [MyAstroDisplay](https://github.com/myastroboard/myastrodisplay)
 A small desk screen that answers "is tonight worth it?" at a glance: a 240x240 ESP32-S3 display paired with your MyAstroBoard, nothing to configure on the device.
 
 - 🎯 **Now** - observing score in a ring, GO / MAYBE / NO-GO colour, the Sun's phase, a live sky of stars and clouds
