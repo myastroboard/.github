@@ -1,7 +1,8 @@
 # Copies the shared standards into every repository of the organization, through one pull request
 # per repository (branch chore/org-standards-sync, updated in place on each later change).
 #
-# Requires the ORG_SYNC_TOKEN secret: see standards/README.md.
+# The pull requests are signed by the MyAstroBot GitHub App, which must be installed on every
+# repository of the matrix: see standards/README.md.
 
 name: Sync organization standards
 
@@ -46,11 +47,30 @@ jobs:
         with:
           path: source
 
+      - name: Create the MyAstroBot token
+        id: bot
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.MYASTROBOT_CLIENT_ID }}
+          private-key: ${{ secrets.MYASTROBOT_PRIVATE_KEY }}
+          owner: myastroboard
+          repositories: ${{ matrix.repo }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Get the identity of MyAstroBot
+        id: identity
+        env:
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+        run: |
+          id="$(gh api '/users/myastrobot%5Bbot%5D' --jq .id)"
+          echo "author=myastrobot[bot] <${id}+myastrobot[bot]@users.noreply.github.com>" >> "$GITHUB_OUTPUT"
+
       - name: Checkout ${{ matrix.repo }}
         uses: actions/checkout@v7
         with:
           repository: myastroboard/${{ matrix.repo }}
-          token: ${{ secrets.ORG_SYNC_TOKEN }}
+          token: ${{ steps.bot.outputs.token }}
           path: target
 
       - name: Copy the standards
@@ -82,7 +102,9 @@ jobs:
         uses: peter-evans/create-pull-request@v8
         with:
           path: target
-          token: ${{ secrets.ORG_SYNC_TOKEN }}
+          token: ${{ steps.bot.outputs.token }}
+          author: ${{ steps.identity.outputs.author }}
+          committer: ${{ steps.identity.outputs.author }}
           branch: chore/org-standards-sync
           delete-branch: true
           add-paths: ${{ steps.copy.outputs.paths }}
