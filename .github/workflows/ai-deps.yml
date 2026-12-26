@@ -171,7 +171,8 @@ jobs:
                     "codeload.github.com",
                     "*.githubusercontent.com",
                     "api.osv.dev",
-                    "cdn.playwright.dev"
+                    "cdn.playwright.dev",
+                    "ssd.jpl.nasa.gov"
                   ]
                 }
               }
@@ -199,7 +200,7 @@ jobs:
               `Co-Authored-By: Claude <noreply@anthropic.com>`. Keep the configured git identity.
             - Commands run in a sandbox. They can write to the repository, ~/deps-work, ~/.cache,
               ~/.local and ~/.npm only: create virtual environments in ~/deps-work. They can reach
-              the package registries and GitHub only: a test that needs another host fails before
+              the package registries, GitHub and JPL only: a test that needs another host fails before
               and after, record it in the baseline. Never try to leave the sandbox.
             - Run long commands in the foreground and wait for them: the run ends with your answer.
 
