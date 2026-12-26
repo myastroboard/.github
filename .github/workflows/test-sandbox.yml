@@ -16,7 +16,7 @@ jobs:
         with: { python-version: "3.15" }
       - name: Nested check before the fix (expected to fail)
         run: |
-          sudo apt-get update -qq; sudo apt-get install -y -qq --no-install-recommends bubblewrap socat >/dev/null
+          sudo apt-get update -qq; sudo apt-get install -y -qq --no-install-recommends bubblewrap socat ripgrep >/dev/null
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           if bwrap --ro-bind / / --dev /dev --proc /proc --unshare-user --unshare-net --unshare-pid unshare --user --map-root-user --mount true; then echo "BEFORE=works"; else echo "BEFORE=blocked"; fi
       - name: Install the sandbox
