@@ -1,0 +1,62 @@
+# Temporary: tries the sandbox setup of ai-deps.yml on a real runner. Removed before the merge.
+name: Test the sandbox
+on:
+  push:
+    branches: [fix/ai-deps-apparmor]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with: { repository: myastroboard/myastroboard, persist-credentials: false }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.15" }
+      - name: Nested check before the fix (expected to fail)
+        run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq --no-install-recommends bubblewrap socat >/dev/null
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          if bwrap --ro-bind / / --dev /dev --proc /proc --unshare-user --unshare-net --unshare-pid unshare --user --map-root-user --mount true; then echo "BEFORE=works"; else echo "BEFORE=blocked"; fi
+      - name: Install the sandbox
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends bubblewrap socat
+          # Ubuntu 24.04+ blocks the user namespaces bubblewrap needs.
+          if [ -f /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          # Ubuntu 26.04 also loads a profile that takes every capability from what bubblewrap
+          # starts, including the helper that isolates each command. Turned off on this
+          # throwaway runner only.
+          profile=/etc/apparmor.d/bwrap-userns-restrict
+          if [ -f "$profile" ]; then
+            sudo mkdir -p /etc/apparmor.d/disable
+            sudo ln -sf "$profile" /etc/apparmor.d/disable/
+            sudo apparmor_parser -R "$profile" || echo "The profile was not loaded."
+          fi
+          # Fail here, not in the middle of the run: same nesting as the sandbox.
+          bwrap --ro-bind / / --dev /dev --proc /proc --unshare-user --unshare-net --unshare-pid \
+            unshare --user --map-root-user --mount true
+          # A folder must exist to be writable from the sandbox.
+          mkdir -p ~/deps-work ~/.cache ~/.local ~/.npm
+      - name: Work in the sandbox
+        run: |
+          npm install -g --silent @anthropic-ai/sandbox-runtime
+          cat > /tmp/srt.json <<'J'
+          {"network": {"allowedDomains": ["pypi.org", "files.pythonhosted.org", "registry.npmjs.org", "nodejs.org", "github.com", "api.github.com", "codeload.github.com", "*.githubusercontent.com", "api.osv.dev", "cdn.playwright.dev"], "deniedDomains": []}, "filesystem": {"denyRead": [], "allowWrite": [".", "/tmp", "~/deps-work", "~/.cache", "~/.local", "~/.npm"], "denyWrite": []}}
+          J
+          run() { echo "::group::$1"; if srt --settings /tmp/srt.json -c "$2"; then r=OK; else r="FAILED($?)"; fi; echo "::endgroup::"; echo "RESULT $1: $r"; }
+          git config user.name t; git config user.email t@example.org
+          run start 'true'
+          run venv 'python3 -m venv ~/deps-work/venv && ~/deps-work/venv/bin/pip install -q -r requirements-dev.txt'
+          run outdated '~/deps-work/venv/bin/pip list --outdated | head -5'
+          run npm 'npm view chart.js version && cd ~/deps-work && npm pack --silent chart.js'
+          run ruff '~/deps-work/venv/bin/ruff check .'
+          run pyright '~/deps-work/venv/bin/pyright --level error | tail -3'
+          run commit 'git switch -qc x && echo "#" >> requirements.txt && git commit -qam "chore(deps): t" && git log -1 --oneline'
+          run release-notes 'curl -sfI https://github.com/chartjs/Chart.js/releases | head -1'
+          run blocked-host '! curl -sf --max-time 15 https://example.com -o /dev/null'
+          run pytest '~/deps-work/venv/bin/python -m pytest -q -x --maxfail=30 2>&1 | tail -45'

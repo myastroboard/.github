@@ -126,7 +126,18 @@ jobs:
           if [ -f /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
             sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           fi
-          bwrap --ro-bind / / --unshare-net --unshare-pid true
+          # Ubuntu 26.04 also loads a profile that takes every capability from what bubblewrap
+          # starts, including the helper that isolates each command. Turned off on this
+          # throwaway runner only.
+          profile=/etc/apparmor.d/bwrap-userns-restrict
+          if [ -f "$profile" ]; then
+            sudo mkdir -p /etc/apparmor.d/disable
+            sudo ln -sf "$profile" /etc/apparmor.d/disable/
+            sudo apparmor_parser -R "$profile" || echo "The profile was not loaded."
+          fi
+          # Fail here, not in the middle of the run: same nesting as the sandbox.
+          bwrap --ro-bind / / --dev /dev --proc /proc --unshare-user --unshare-net --unshare-pid \
+            unshare --user --map-root-user --mount true
           # A folder must exist to be writable from the sandbox.
           mkdir -p ~/deps-work ~/.cache ~/.local ~/.npm
 
