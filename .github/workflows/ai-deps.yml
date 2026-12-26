@@ -12,7 +12,7 @@
 #    scripts/check_ai_deps.py checks every commit (allowed paths, author, format, no secret) and the
 #    description. Any failed check publishes nothing. The token is created after those checks.
 #
-# Called from a repository listed in the Runner table of the declaration, see standards/README.md.
+# Called from each repository the task is declared in, see standards/README.md.
 
 name: AI dependency update
 
@@ -25,6 +25,10 @@ on:
         default: ""
       node-version:
         description: Node.js version of the project, empty to keep the runner's.
+        type: string
+        default: ""
+      apt-packages:
+        description: Space-separated system packages the tests need, installed before the run.
         type: string
         default: ""
       model:
@@ -141,6 +145,15 @@ jobs:
           # A folder must exist to be writable from the sandbox.
           mkdir -p ~/deps-work ~/.cache ~/.local ~/.npm
 
+      - name: Install the system packages
+        if: inputs.apt-packages != ''
+        env:
+          PACKAGES: ${{ inputs.apt-packages }}
+        run: |
+          set -euo pipefail
+          read -ra packages <<< "$PACKAGES"
+          sudo apt-get install -y -qq --no-install-recommends -- "${packages[@]}"
+
       - name: Update the dependencies with Claude
         id: claude
         uses: anthropics/claude-code-action@v1
@@ -172,7 +185,9 @@ jobs:
                     "*.githubusercontent.com",
                     "api.osv.dev",
                     "cdn.playwright.dev",
-                    "ssd.jpl.nasa.gov"
+                    "ssd.jpl.nasa.gov",
+                    "naif.jpl.nasa.gov",
+                    "extensions.duckdb.org"
                   ]
                 }
               }
@@ -199,7 +214,7 @@ jobs:
             - Every commit message ends with the trailer
               `Co-Authored-By: Claude <noreply@anthropic.com>`. Keep the configured git identity.
             - Commands run in a sandbox. They can write to the repository, ~/deps-work, ~/.cache,
-              ~/.local and ~/.npm only: create virtual environments in ~/deps-work. They can reach
+              ~/.local and ~/.npm only: put virtual environments and tools (pnpm...) in ~/deps-work. They can reach
               the package registries, GitHub and JPL only: a test that needs another host fails before
               and after, record it in the baseline. Never try to leave the sandbox.
             - Run long commands in the foreground and wait for them: the run ends with your answer.

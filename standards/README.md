@@ -45,32 +45,28 @@ task and signs the result as the MyAstroBot GitHub App. It uses the skill in
 [skills/maj-dependances](skills/maj-dependances/SKILL.md) straight from this repository's `main`:
 the skill is not synced.
 
-To move a repository to it:
+To use it in a repository:
 
 1. Install the MyAstroBot App on the repository, and give the repository access to the
    `MYASTROBOT_CLIENT_ID` variable, the `MYASTROBOT_PRIVATE_KEY` secret and the
    `CLAUDE_CODE_OAUTH_TOKEN` secret.
 2. Add a caller workflow with a `schedule` and a `workflow_dispatch` trigger (see
    `.github/workflows/ai-deps.yml` in myastroboard).
-3. Run it by hand once, then turn off the repository's Claude scheduled task and update the
-   *Runner* table of [ai-tasks/deps.md](ai-tasks/deps.md).
+3. Run it by hand once from the Actions tab.
 
 ## Adding a repository
 
 Add it to the `matrix` of [sync-standards.yml](../.github/workflows/sync-standards.yml), give the
-sync token access to it, and add it to the family table in ORG_STANDARDS.md.
+MyAstroBot App access to it, and add it to the family table in ORG_STANDARDS.md.
 
-## The ORG_SYNC_TOKEN secret
+## The MyAstroBot App
 
-The sync writes to other repositories, which the workflow's own `GITHUB_TOKEN` cannot do. It uses
-a fine-grained personal access token stored as the `ORG_SYNC_TOKEN` Actions secret of this
-repository:
+The sync and the dependency updates are signed by the MyAstroBot GitHub App (`myastrobot[bot]`),
+which this repository's own `GITHUB_TOKEN` cannot replace: it does not reach other repositories.
 
-- **Resource owner**: `myastroboard`
-- **Repository access**: only the repositories listed in the workflow matrix
-- **Permissions**: Contents: read and write, Pull requests: read and write (Metadata: read is
-  added automatically)
-- **Expiration**: the token expires; renew it before then, or the sync fails with a 401.
-
-If the organization requires approval for fine-grained tokens, approve it under
-Organization settings > Personal access tokens > Pending requests.
+- **Installed on**: every repository of the sync matrix.
+- **Permissions**: Contents, Issues and Pull requests: read and write. Never Workflows. Each job
+  asks for a short-lived token limited to the repository and the permissions it needs.
+- **Credentials**: the `MYASTROBOT_CLIENT_ID` variable and the `MYASTROBOT_PRIVATE_KEY` secret, at
+  the organization level. On the GitHub Free plan a private repository cannot read them: copy them,
+  and `CLAUDE_CODE_OAUTH_TOKEN`, in the repository itself.
