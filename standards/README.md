@@ -38,6 +38,23 @@ each repository it runs on in the workflow matrix, and merge. Merging here, then
 request in a repository, is the maintainer's approval for that repository. Removing a name from
 `ai_tasks` removes the file from that repository on the next sync.
 
+## The dependency update workflow
+
+[ai-deps.yml](../.github/workflows/ai-deps.yml) is a reusable workflow that runs the declared `deps`
+task and signs the result as the MyAstroBot GitHub App. It uses the skill in
+[skills/maj-dependances](skills/maj-dependances/SKILL.md) straight from this repository's `main`:
+the skill is not synced.
+
+To move a repository to it:
+
+1. Install the MyAstroBot App on the repository, and give the repository access to the
+   `MYASTROBOT_CLIENT_ID` variable, the `MYASTROBOT_PRIVATE_KEY` secret and the
+   `CLAUDE_CODE_OAUTH_TOKEN` secret.
+2. Add a caller workflow with a `schedule` and a `workflow_dispatch` trigger (see
+   `.github/workflows/ai-deps.yml` in myastroboard).
+3. Run it by hand once, then turn off the repository's Claude scheduled task and update the
+   *Runner* table of [ai-tasks/deps.md](ai-tasks/deps.md).
+
 ## Adding a repository
 
 Add it to the `matrix` of [sync-standards.yml](../.github/workflows/sync-standards.yml), give the
