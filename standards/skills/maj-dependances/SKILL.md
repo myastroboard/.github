@@ -276,6 +276,9 @@ these differences:
 - The work branch is already created and checked out: do not create or rename it.
 - The GitHub token is read-only and `gh` may not be authenticated. The merged and open pull
   requests are in `.ai-deps/merged-prs.json` and `.ai-deps/open-prs.json`.
+- There is no web search, and only the hosts named in the prompt can be reached. Read changelogs and
+  migration guides in the project's GitHub repository or in the published package. If a major
+  update's guide cannot be reached, leave it Not updated with that reason.
 - Commit locally as in step 8.1 below (one commit per batch, then the report). Do not push, and do
   not create the PR, the issue, the labels or the review request (steps 8.2, 8.3 and 8.5).
 - Write the PR body (step 8.4), or the issue body if the run is blocked, to `.ai-deps/body.md`.
